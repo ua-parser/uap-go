@@ -260,7 +260,7 @@ func New(options ...Option) (*Parser, error) {
 		parser.config.MissesThreshold = cMinMissesTreshold
 	}
 
-	if parser.config.CacheSize < 0 {
+	if parser.config.CacheSize <= 0 {
 		parser.config.CacheSize = cDefaultCacheSize
 	}
 
