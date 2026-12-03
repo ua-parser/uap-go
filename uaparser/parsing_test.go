@@ -133,3 +133,16 @@ func unmarshalResourceTestFile(filepath string, v interface{}) {
 		log.Fatal(err)
 	}
 }
+
+func TestNewWithZeroCacheSize(t *testing.T) {
+	for _, size := range []int{0, -1} {
+		p, err := New(WithCacheSize(size))
+		if err != nil {
+			t.Fatalf("New(WithCacheSize(%d)): %v", size, err)
+		}
+		c := p.Parse("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+		if c.UserAgent.Family != "Chrome" {
+			t.Errorf("cache size %d: got family %q, want Chrome", size, c.UserAgent.Family)
+		}
+	}
+}
