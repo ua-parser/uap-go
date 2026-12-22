@@ -3,6 +3,7 @@ package uaparser
 import (
 	"log"
 	"os"
+	"reflect"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
@@ -143,6 +144,37 @@ func TestNewWithZeroCacheSize(t *testing.T) {
 		c := p.Parse("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 		if c.UserAgent.Family != "Chrome" {
 			t.Errorf("cache size %d: got family %q, want Chrome", size, c.UserAgent.Family)
+		}
+	}
+}
+
+// TestEmbeddedDefinitionsMatchCore guards against build.sh dropping patterns
+// when it strips comments from regexes.yaml.
+func TestEmbeddedDefinitionsMatchCore(t *testing.T) {
+	var core, embedded RegexDefinitions
+
+	unmarshalResourceTestFile("../uap-core/regexes.yaml", &core)
+	if err := yaml.Unmarshal(DefinitionYaml, &embedded); err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(embedded, core) {
+		t.Error("DefinitionYaml differs from uap-core/regexes.yaml, run build.sh")
+	}
+}
+
+func TestEmbeddedDefinitionsWithHash(t *testing.T) {
+	parser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for line, want := range map[string]Os{
+		"Roku/DVP-6.2 (096.02E06005A)":         {Family: "Roku", Major: "6", Minor: "2"},
+		"Boto3/1.28.62 ua/2.0 os/macos#22.4.0": {Family: "Mac OS X", Major: "22", Minor: "4", Patch: "0"},
+	} {
+		if got := *parser.ParseOs(line); got != want {
+			t.Errorf("%s: got %#v, want %#v", line, got, want)
 		}
 	}
 }
