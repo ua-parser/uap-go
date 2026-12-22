@@ -1151,6 +1151,7 @@ os_parsers:
   - regex: 'linux'
     os_replacement: 'Linux'
   - regex: '^(Roku)/DVP-(\d+)\.(\d+)'
+  - regex: 'os\/macos[#]?(\d*)[.]?(\d*)[.]?(\d*)'
     os_replacement: 'Mac OS X'
     os_v1_replacement: '$1'
     os_v2_replacement: '$2'
